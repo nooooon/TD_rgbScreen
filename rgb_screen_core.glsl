@@ -1,12 +1,10 @@
 // =====================================================================
 //  RGB Screen / LED Pixel shader  —  共通部分 (GLSL TOP / GLSL MAT 共用)
 //
-//  元ネタ: 「【Unity】LEDっぽい画面を作る」(LOGIC＆MAGIC STUDIO / note)
+//  映像を RGB の粒でできた画面（液晶 / LED / ブラウン管）に変換する
 //    - 画像を uv * 解像度 のセルに分割し、各セルに「画素の形」を乗算する
-//    - セル中心で色を拾い、1セル = 1色 にする（LEDは1つの色しか出さない）
-//    - おまけ: 画素形状を R/G/B に分けるとサブピクセル風になるが暗くなる
-//  ここではそれを TouchDesigner 用に移植し、以下を追加している
-//    - 手続き型の画素形状 (LEDドット / RGBストライプ / RGBトライアド)
+//    - セル中心で色を拾い、1セル = 1色 にする
+//    - 画素の形: 画像 / LEDドット / RGBストライプ / RGBトライアド
 //    - textureGrad によるミップマップ選択（セル境界の継ぎ目を防ぐ）
 //    - 遠景でマスクを平均値へフェード（モアレ抑制）
 //    - 暗くなる分を自動補正する Auto Gain
@@ -23,7 +21,7 @@
 //    uC = (Auto Gain 0-1, Black Level, Far Fade 0-1, Row Offset 0/1)
 //    uD = (Subpixel Height 0-1, Zoom, Center X, Center Y)
 //
-//  Mode 0: Shape Texture  (記事の方式。Input 1 の画像を各セルに乗算)
+//  Mode 0: Shape Texture  (画素形状テクスチャを各セルに乗算)
 //  Mode 1: LED Dot        (白いドット。Roundness 1 で丸、0 で四角)
 //  Mode 2: RGB Stripe     (液晶風の縦ストライプ R|G|B)
 //  Mode 3: RGB Triad      (R G / B の三角配置ドット)
@@ -89,7 +87,7 @@ vec3 rgbScreen(vec2 uv)
 	float w  = max(px * 0.75, uB.z * 0.5);
 
 	// ---- 元画像の色 --------------------------------------------------
-	// 記事の「セル中心でサンプリング」+ セル面積ぶんのミップで平均色を取る
+	// セル中心でサンプリングし、セル面積ぶんのミップで平均色を取る
 	vec2  srcRes   = vec2(textureSize(RGBS_SRC, 0));
 	vec2  centerUV = vec2((cid.x + 0.5 - off) / cells.x, (cid.y + 0.5) / cells.y);
 	float lod      = max(0.0, log2(max(srcRes.x / cells.x, srcRes.y / cells.y)));
@@ -103,7 +101,7 @@ vec3 rgbScreen(vec2 uv)
 
 	if (mode == 0)
 	{
-		// 記事の方式: 画素形状テクスチャを各セルに乗算
+		// 画素形状テクスチャを各セルに乗算
 		// fract した UV でも、連続座標の微分を渡すことでセル境界でミップが壊れない
 		vec4 sh = textureGrad(RGBS_SHAPE, p, dX, dY);
 		mask = sh.rgb;
@@ -150,7 +148,7 @@ vec3 rgbScreen(vec2 uv)
 	mask = mix(mask, avg, far);
 
 	// ---- 明るさ補正 --------------------------------------------------
-	// マスクで暗くなった分を 1/平均 で持ち上げる（記事の「暗くなる」問題への対処）
+	// マスクで暗くなった分を 1/平均 で持ち上げる
 	// チャンネルごとに補正するので、色付きの形状テクスチャでもホワイトバランスが崩れない
 	vec3 gain = mix(vec3(1.0), 1.0 / max(avg, vec3(0.02)), clamp(uC.x, 0.0, 1.0));
 

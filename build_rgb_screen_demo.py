@@ -15,8 +15,7 @@ exec(open(RGB_SCREEN_DIR + '/build_rgb_screen.py', encoding='utf-8').read())
 README_TEXT = """RGB Screen デモ
 ================
 
-元ネタ: 「【Unity】LEDっぽい画面を作る」 LOGIC＆MAGIC STUDIO (note)
-https://note.com/logic_magic/n/n7d615b7838e7
+映像を RGB の粒でできた画面（液晶 / LED / ブラウン管）に変換するシェーダーのデモです。
 
 ■ 見方
   controls を選択して、パラメータの View / Source を切り替えてください。
@@ -37,7 +36,7 @@ https://note.com/logic_magic/n/n7d615b7838e7
   screen_lcd      Mode = RGB Stripe    液晶のマクロ撮影風
   screen_led      Mode = LED Dot       LED ビジョン風（丸いドット + 強めのグロー）
   screen_crt      Mode = RGB Triad     ブラウン管のシャドウマスク風（Row Offset ON）
-  screen_texture  Mode = Shape Texture 記事の方式（画素形状テクスチャを乗算）
+  screen_texture  Mode = Shape Texture 画素形状テクスチャを乗算
                   2番目の入力の shape_rgb を差し替えると画素の形が変わる
   screen_zoom     Zoom パラメータをアニメーション
   screen_mat      3D 用マテリアル版。scene_screen (Geometry COMP) の Material に
@@ -254,7 +253,7 @@ def build_demo(root=None):
 	srcnull.nodeX, srcnull.nodeY = -300, -250
 	srcnull.inputConnectors[0].connect(src)
 
-	# 記事のおまけ: R/G/B に色分けした画素形状テクスチャ
+	# R/G/B に色分けした画素形状テクスチャ
 	shape_r = root.create(circleTOP, 'shape_r')
 	shape_g = root.create(circleTOP, 'shape_g')
 	shape_b = root.create(circleTOP, 'shape_b')
@@ -299,7 +298,7 @@ def build_demo(root=None):
 	screens[3].inputConnectors[1].connect(shape)
 
 	labels = ['LCD  /  Mode: RGB Stripe', 'LED  /  Mode: LED Dot', 'CRT  /  Mode: RGB Triad + Row Offset',
-	          'Shape Texture (article method)  /  RGB split shape']
+	          'Shape Texture  /  RGB split shape']
 	labeled = []
 	for i, (sc, lab) in enumerate(zip(screens, labels)):
 		t = _label(root, 'label{}'.format(i + 1), '  ' + lab, 250, sc.nodeY + 60)

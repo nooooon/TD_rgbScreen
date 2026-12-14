@@ -105,7 +105,7 @@ def _append_screen_page(comp):
 	menu, num, tog = _param_helpers(pgh)
 	menu('Mode', 'Mode',
 	     ['texture', 'led', 'stripe', 'triad'],
-	     ['Shape Texture (記事の方式)', 'LED Dot', 'RGB Stripe (LCD)', 'RGB Triad (Delta)'],
+	     ['Shape Texture', 'LED Dot', 'RGB Stripe (LCD)', 'RGB Triad (Delta)'],
 	     'stripe')
 	num('int', 'Cellsx', 'Pixel Num X', 160, 10, 1600, 1)
 	tog('Squarecells', 'Square Cells (Y自動)', True)
