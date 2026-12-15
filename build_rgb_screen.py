@@ -4,18 +4,21 @@
 #  RGB スクリーン用コンポーネント (rgbScreen) とデモ入力を作成します。
 #
 #  使い方 (Textport: Dialogs > Textport and DATs):
-#    exec(open('/Users/keishu/TD/rgbScreen/build_rgb_screen.py').read())
+#    RGB_SCREEN_DIR = '/path/to/rgbScreen'   # このフォルダの場所
+#    exec(open(RGB_SCREEN_DIR + '/build_rgb_screen.py', encoding='utf-8').read())
 #
 #  できたら rgbScreen を右クリック > Save Component .tox... で保存すれば
 #  他のプロジェクトでもドラッグ＆ドロップで使えます。
 #
 #  3D 用マテリアル版を作るときは:
+#    RGB_SCREEN_DIR = '/path/to/rgbScreen'
 #    RGB_SCREEN_NO_AUTORUN = True
-#    exec(open('/Users/keishu/TD/rgbScreen/build_rgb_screen.py').read())
+#    exec(open(RGB_SCREEN_DIR + '/build_rgb_screen.py', encoding='utf-8').read())
 #    build_rgb_screen_mat()
 # =====================================================================
 
-RGB_SCREEN_DIR = '/Users/keishu/TD/rgbScreen'
+# 実行前に RGB_SCREEN_DIR が定義されていればそれを使う（無ければ既定値）
+RGB_SCREEN_DIR = globals().get('RGB_SCREEN_DIR') or '/Users/keishu/TD/rgbScreen'
 
 import os
 
@@ -308,12 +311,15 @@ def build_rgb_screen_mat(root=None, name='rgbScreenMAT', x=200, y=-300, **values
 	pdat.nodeX, pdat.nodeY = -200, -550
 	pdat.text = _read('rgb_screen_mat_pixel.glsl')
 
-	# 元画像が未指定でも真っ黒にならないよう、既定のソースとして空の Constant を置いておく
+	# Source TOP が未指定のときの代わり。暗いグレーにして、粒の形だけが見えるようにする
+	# （白だと Auto Gain で持ち上がって画面が真っ白に光ってしまう）
 	nosrc = comp.create(constantTOP, 'no_source')
 	nosrc.nodeX, nosrc.nodeY = -800, 0
 	_setp(nosrc, 'outputresolution', 'custom')
 	_setp(nosrc, 'resolutionw', 16)
 	_setp(nosrc, 'resolutionh', 16)
+	for c in ('colorr', 'colorg', 'colorb'):
+		_setp(nosrc, c, 0.05)
 
 	mat = comp.create(glslMAT, 'mat')
 	mat.nodeX, mat.nodeY = -350, 0
@@ -344,5 +350,6 @@ def build_rgb_screen_mat(root=None, name='rgbScreenMAT', x=200, y=-300, **values
 
 
 # 他のスクリプトから読み込むときは RGB_SCREEN_NO_AUTORUN = True を先に定義する
-if not globals().get('RGB_SCREEN_NO_AUTORUN'):
+# （フラグは読んだら消すので、次に exec したときは通常どおり自動で作成される）
+if not globals().pop('RGB_SCREEN_NO_AUTORUN', False):
 	build_rgb_screen()

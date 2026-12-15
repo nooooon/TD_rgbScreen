@@ -27,14 +27,15 @@
 ## 使い方
 
 スクリプトは TouchDesigner の Textport（`Dialogs > Textport and DATs`）で実行します。
-`build_rgb_screen.py` の `RGB_SCREEN_DIR` を、このフォルダの場所に合わせておいてください。
+以下の `/path/to/rgbScreen` は、このフォルダの場所に置き換えてください。
 
 ### 2D 版 (`rgbScreen`)
 
 1. コンポーネントを置きたいネットワークを開き、Textport で次を実行する
 
    ```python
-   exec(open('/path/to/rgbScreen/build_rgb_screen.py', encoding='utf-8').read())
+   RGB_SCREEN_DIR = '/path/to/rgbScreen'
+   exec(open(RGB_SCREEN_DIR + '/build_rgb_screen.py', encoding='utf-8').read())
    ```
 
 2. `rgbScreen` と、テスト用の入力 (`rgbScreen_src`)・出力 (`rgbScreen_view`) ができる
@@ -46,8 +47,9 @@
 1. Textport で次を実行する
 
    ```python
+   RGB_SCREEN_DIR = '/path/to/rgbScreen'
    RGB_SCREEN_NO_AUTORUN = True
-   exec(open('/path/to/rgbScreen/build_rgb_screen.py', encoding='utf-8').read())
+   exec(open(RGB_SCREEN_DIR + '/build_rgb_screen.py', encoding='utf-8').read())
    build_rgb_screen_mat()
    ```
 
@@ -90,7 +92,7 @@
 
 | パラメータ | 説明 |
 |---|---|
-| Source TOP | 元映像 |
+| Source TOP | 元映像（空のときは暗いグレーで、粒の形だけ表示） |
 | Shape TOP | Mode = Shape Texture のときの粒の形（空なら丸） |
 | Screen Aspect | 画面の横/縦の比率 |
 | Angle Falloff | 斜めから見たときに暗くなる量 |

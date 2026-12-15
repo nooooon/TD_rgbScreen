@@ -4,10 +4,11 @@
 #  (rgbScreen_demo.toe はこのスクリプトで作ったものです)
 #
 #  Textport で実行:
-#    exec(open('/Users/keishu/TD/rgbScreen/build_rgb_screen_demo.py').read())
+#    RGB_SCREEN_DIR = '/path/to/rgbScreen'   # このフォルダの場所
+#    exec(open(RGB_SCREEN_DIR + '/build_rgb_screen_demo.py', encoding='utf-8').read())
 # =====================================================================
 
-RGB_SCREEN_DIR = '/Users/keishu/TD/rgbScreen'
+RGB_SCREEN_DIR = globals().get('RGB_SCREEN_DIR') or '/Users/keishu/TD/rgbScreen'
 RGB_SCREEN_NO_AUTORUN = True
 exec(open(RGB_SCREEN_DIR + '/build_rgb_screen.py', encoding='utf-8').read())
 
@@ -342,5 +343,5 @@ def build_demo(root=None):
 	return final
 
 
-if not globals().get('RGB_SCREEN_DEMO_NO_AUTORUN'):
+if not globals().pop('RGB_SCREEN_DEMO_NO_AUTORUN', False):
 	build_demo()
